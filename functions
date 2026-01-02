@@ -1,0 +1,85 @@
+1. What is functions in SQL? How it differs from Procedure?
+
+In SQL, a function is a reusable block of code that always returns a value and is typically used for calculations or transformations.
+A procedure is a block of code that performs tasks like inserting, updating, or deleting data and may or may not return values. 
+The key difference is that functions must return a value, while procedures can return none, one, or many values.
+
+What is a Function in SQL?
+Definition: A function is a set of SQL statements that accepts input parameters and returns a single value a table.
+
+Usage: Often used in SELECT queries for calculations, formatting, or data transformations.
+
+Return type: Mandatory — every function must return a value.
+
+Types:
+
+Table functions: Return one value (e.g., LEN(), ROUND()).
+
+Table-valued functions: Return a table (e.g., STRING_SPLIT() in SQL Server).
+
+Restrictions: Functions generally cannot perform database modifications (like INSERT, UPDATE, DELETE) in most RDBMS.
+
+What is a Procedure in SQL?
+
+Definition: A procedure (stored procedure) is a set of SQL statements stored in the database that can perform operations such as queries, updates, or business logic.
+
+Usage: Used for complex operations like batch inserts, updates, or multi-step workflows.
+
+Return type: Optional — procedures may return no value, a single value, or multiple values via output parameters.
+
+Flexibility: Procedures can contain transaction control, exception handling, and multiple SQL operations.
+
+
+Key Differences Between Function and Procedure:
+
+Aspect	      *|*               Function	          *|*                               Procedure
+Return value	     |||       Must return a value (table)	                       |||  May or may not return values
+Parameters	       |||       Only input parameters	                             ||| Supports input, output, and inout parameters
+Usage in SQL	     |||     Can be used in SELECT, WHERE, HAVING clauses          |||	Cannot be directly used in SELECT statements
+Database operations|||	Generally restricted from DML (INSERT/UPDATE/DELETE)     |||	Can perform full DML operations
+Error handling     |||	     Limited (no TRY…CATCH in SQL Server)	               |||Supports exception handling (TRY…CATCH)
+Compilation        |||          Compiled at runtime	                             ||| Stored in parsed and compiled state
+Purpose            |||	       Calculations, transformations           	         ||| Business logic, workflows, batch operations
+
+2.Write a sample function program in SQL to get the min price of a product from shopping.
+
+SHOW DATABASES;
+USE store;
+
+
+CREATE TABLE shoping (
+    product_id PRIMARY KEY,
+    product_name VARCHAR(100) NOT NULL,
+    price DECIMAL(10,2) NOT NULL
+);
+
+
+INSERT INTO shoping (product_name, price) VALUES
+('Laptop', 55000.00),
+('Laptop', 52000.00),
+('Phone', 18000.00),
+('Phone', 15000.00),
+('Headphones', 2500.00);
+
+
+SELECT * FROM shoping;
+
+
+DELIMITER $$
+CREATE FUNCTION GetMinPrice()
+RETURNS DECIMAL(10,2)
+DETERMINISTIC
+READS SQL DATA
+BEGIN
+    DECLARE v_min DECIMAL(10,2);
+
+    SELECT MIN(price)
+      INTO v_min
+      FROM shoping;
+
+    RETURN v_min;
+END $$
+
+DELIMITER ;
+SELECT GetMinPrice() AS min_price;
+
